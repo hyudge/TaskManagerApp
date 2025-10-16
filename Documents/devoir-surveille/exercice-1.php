@@ -2,46 +2,102 @@
 
 abstract class Vehicule 
 {
-    protected $demarrer = FALSE;
+    protected $demarrer = false;
     protected $vitesse = 0;
     protected $vitesseMax;
 
-    // On oblige les classes filles à définir les méthodes abstracts
     abstract function demarrer();
     abstract function eteindre();
-    abstract function decelerer($vitesse);
     abstract function accelerer($vitesse);
+    abstract function decelerer($vitesse);
 
-    // Méthode magique toString
     public function __toString()
     {
-        $chaine = "Ceci est un véhicule <br/>";
-        $chaine .= "---------------------- <br/>";
-        return $chaine;
+        return "Vitesse actuelle : " . $this->vitesse . " km/h<br/>";
     }
 }
 
 class Voiture extends Vehicule 
 {
-   
-    // à compléter
+    private static $nombreVoiture = 0;
+
+    public function __construct($vitesseMax)
+    {
+        $this->vitesseMax = $vitesseMax;
+        self::$nombreVoiture++;
+    }
+
+    public static function getNombreVoiture()
+    {
+        return self::$nombreVoiture;
+    }
+
+    public function demarrer()
+    {
+        if (!$this->demarrer) {
+            $this->demarrer = true;
+            echo "La voiture démarre.<br/>";
+        } else {
+            echo "La voiture est déjà démarrée.<br/>";
+        }
+    }
+
+    public function eteindre()
+    {
+        $this->demarrer = false;
+        $this->vitesse = 0;
+        echo "La voiture est éteinte.<br/>";
+    }
+
+    public function accelerer($nouvelleVitesse)
+    {
+        if (!$this->demarrer) {
+            echo "Impossible d'accélérer, la voiture est éteinte.<br/>";
+            return;
+        }
+
+        // Si la voiture est à l'arrêt, on peut accélérer librement
+        if ($this->vitesse == 0) {
+            $this->vitesse = $nouvelleVitesse;
+        } else {
+            // On limite à +30% de la vitesse actuelle
+            $vitesseMaxAutorisee = $this->vitesse * 1.3;
+
+            if ($nouvelleVitesse > $vitesseMaxAutorisee) {
+                echo "⚠️ Vous ne pouvez pas augmenter de plus de 30% d'un coup.<br/>";
+                $nouvelleVitesse = $vitesseMaxAutorisee;
+            }
+
+            // On ne dépasse pas la vitesse max du véhicule
+            if ($nouvelleVitesse > $this->vitesseMax) {
+                $nouvelleVitesse = $this->vitesseMax;
+            }
+
+            $this->vitesse = $nouvelleVitesse;
+        }
+
+        echo "Vitesse : " . $this->vitesse . " km/h<br/>";
+    }
+
+    public function decelerer($valeur)
+    {
+        $this->vitesse -= $valeur;
+        if ($this->vitesse < 0) $this->vitesse = 0;
+        echo "Vous ralentissez à " . $this->vitesse . " km/h<br/>";
+    }
 }
 
-$veh1 = new Voiture(110);
-$veh1->demarrer();
-$veh1->accelerer(40);
-echo $veh1;
-$veh1->accelerer(40);
-echo $veh1;
-$veh1->accelerer(12);
-$veh1->accelerer(40);
-echo $veh1;
-$veh1->accelerer(40);
-$veh1->decelerer(120);
-echo $veh1;
+// ---------------------
+// Exemple d'utilisation
+// ---------------------
 
-$veh2 = new Voiture(180);
-echo $veh2;
+$voiture1 = new Voiture(150);
+$voiture1->demarrer();
+$voiture1->accelerer(40);
+echo $voiture1;
+$voiture1->accelerer(80); // dépasse +30 %, donc limité
+echo $voiture1;
+$voiture1->decelerer(30);
+echo $voiture1;
 
-echo "############################ <br/>";
-echo "Nombre de voiture instanciée : " . Voiture::getNombreVoiture() . "<br/>";
+echo "Nombre de voitures créées : " . Voiture::getNombreVoiture() . "<br/>";
